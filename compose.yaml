@@ -1,0 +1,10 @@
+# Levanta todo el sistema (API + interfaz + solver): docker compose up --build
+# Luego abre http://localhost:8000/
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      # Los escenarios guardados quedan en el repositorio local y sobreviven al contenedor.
+      - ./API/data/escenarios:/app/API/data/escenarios
