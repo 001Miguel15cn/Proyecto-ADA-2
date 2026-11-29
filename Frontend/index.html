@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Distribución de ayudas humanitarias</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="cabecera">
+    <h1>Distribución de ayudas humanitarias</h1>
+    <p>Registra un escenario de emergencia y calcula a dónde enviar cada ayuda.</p>
+  </header>
+
+  <div class="marco">
+    <aside class="escenarios" aria-label="Escenarios">
+      <h2>Escenarios</h2>
+      <ul id="lista"></ul>
+
+      <form id="nuevo">
+        <h3>Crear escenario</h3>
+        <label>Identificador
+          <input name="id" required maxlength="64" pattern="[A-Za-z0-9_\-]+"
+                 title="Letras, números, guion y guion bajo" placeholder="inundacion-2026">
+        </label>
+        <label>Nombre
+          <input name="nombre" maxlength="120" placeholder="Inundación del río">
+        </label>
+        <label>Archivo con los datos (opcional)
+          <input name="archivo" type="file" accept=".json,.csv">
+        </label>
+        <button type="submit">Crear escenario</button>
+      </form>
+    </aside>
+
+    <main>
+      <section id="vacio">
+        <h2>Ningún escenario abierto</h2>
+        <p>Elige un escenario de la lista o crea uno nuevo. Puedes llenarlo a mano
+           o cargar un archivo .json o .csv con todos los datos.</p>
+      </section>
+
+      <section id="editor" hidden>
+        <div class="acciones">
+          <div>
+            <h2 id="titulo"></h2>
+            <span id="estado"></span>
+          </div>
+          <div class="botones">
+            <button id="b-guardar" type="button">Guardar cambios</button>
+            <button id="b-validar" type="button">Validar datos</button>
+            <button id="b-optimizar" type="button" class="principal">Optimizar distribución</button>
+            <button id="b-importar" type="button">Cargar archivo</button>
+            <button id="b-eliminar" type="button" class="peligro">Eliminar escenario</button>
+            <input id="archivo" type="file" accept=".json,.csv" hidden>
+          </div>
+        </div>
+
+        <div id="aviso" role="status" aria-live="polite" hidden></div>
+
+        <nav id="pestanas" class="pestanas" aria-label="Secciones del escenario"></nav>
+        <div id="panel"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -26,7 +26,7 @@ def _llamar(funcion, *args, **kwargs):
     try:
         return funcion(*args, **kwargs)
     except KeyError as exc:
-        raise HTTPException(status_code=404, detail=str(exc).strip("'")) from exc
+        raise HTTPException(status_code=404, detail=str(exc.args[0]) if exc.args else str(exc)) from exc
     except FileExistsError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:
@@ -81,7 +81,7 @@ async def importar_archivo(
     except HTTPException:
         raise
     except KeyError as exc:
-        raise HTTPException(status_code=404, detail=str(exc).strip("'")) from exc
+        raise HTTPException(status_code=404, detail=str(exc.args[0]) if exc.args else str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     finally:

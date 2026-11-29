@@ -1,0 +1,8 @@
+.git
+.atl
+**/__pycache__
+.venv
+venv
+API/data
+documentacion
+tests

@@ -18,7 +18,7 @@ La parte 2 se organiza en capas. El frontend se comunicará con el backend por
 HTTP/JSON y no accederá directamente a archivos ni importará el optimizador.
 
 ```text
-Frontend (futuro)
+Frontend (carpeta Frontend)
    │ HTTP / JSON
    ▼
 API/controllers       Rutas REST y códigos HTTP
@@ -169,4 +169,53 @@ hasta 5 MB. Desde PowerShell también se puede usar:
 ```powershell
 curl.exe -X POST "http://127.0.0.1:8000/api/escenarios/demo/importar" `
   -F "archivo=@API/resources/templates/plantilla_escenario.csv"
+```
+
+## Parte 3: interfaz gráfica
+
+La interfaz vive en `Frontend/` (HTML, CSS y JavaScript sin dependencias ni
+paso de compilación) y la sirve la misma aplicación FastAPI:
+
+```bash
+pip install -r requirements.txt
+uvicorn API.main:app --reload
+```
+
+Luego abre `http://127.0.0.1:8000/`. La documentación Swagger sigue en `/docs`.
+
+Desde la interfaz se puede:
+
+- crear, abrir y eliminar escenarios, y cargarlos desde un archivo `.json` o `.csv`;
+- registrar tipos de ayuda, prioridades, centros (inventario y reserva), zonas
+  (población, prioridad, demanda y cobertura mínima) y rutas (bloquear o
+  habilitar, costo y capacidad);
+- validar los datos y ver los errores en lenguaje claro;
+- ejecutar la optimización y consultar estado, coberturas (global, por zona y
+  por tipo), envíos por centro, recibido por zona, demanda atendida y no
+  atendida, rutas usadas, costo total, inventario restante y tamaño del modelo.
+
+Los cambios se envían a la API con “Guardar cambios”; validar y optimizar
+guardan antes de ejecutar. La interfaz solo usa las rutas `/api`.
+
+### Con Docker
+
+```bash
+docker compose up --build
+```
+
+Levanta la API, la interfaz y el solver en `http://localhost:8000/`. Los
+escenarios se guardan en `API/data/escenarios/` del repositorio. No requiere
+instalar Python ni CBC en el equipo.
+
+### macOS con Apple Silicon
+
+El CBC que trae PuLP 2.9 para macOS es solo Intel y falla con
+`Bad CPU type in executable`. Instala el solver nativo con `brew install cbc`;
+el optimizador usa el `cbc` del sistema cuando lo encuentra y, si no, el que
+incluye PuLP (Windows y Linux no requieren nada adicional).
+
+### Pruebas
+
+```bash
+python -m unittest discover tests
 ```
