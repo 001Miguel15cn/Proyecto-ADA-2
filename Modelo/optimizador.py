@@ -29,6 +29,7 @@ from pathlib import Path
 
 import json
 import math
+import shutil
 import time
 from typing import Any
 
@@ -281,7 +282,10 @@ def construir_modelo(esc: dict) -> tuple[pulp.LpProblem, dict]:
 def resolver(prob: pulp.LpProblem, tiempo_limite: float | None = 60,
              gap_rel: float = 0.0, mensajes: bool = False) -> dict:
     """Ejecuta CBC y devuelve estado, tiempo y tamano del modelo."""
-    solver = pulp.PULP_CBC_CMD(msg=mensajes, timeLimit=tiempo_limite, gapRel=gap_rel)
+    # El CBC incluido en PuLP 2.9 para macOS es solo Intel y falla en Apple Silicon;
+    # si hay un `cbc` instalado en el sistema (p. ej. `brew install cbc`) se usa ese.
+    clase = pulp.COIN_CMD if shutil.which("cbc") else pulp.PULP_CBC_CMD
+    solver = clase(msg=mensajes, timeLimit=tiempo_limite, gapRel=gap_rel)
     t0 = time.perf_counter()
     prob.solve(solver)
     dt = time.perf_counter() - t0
