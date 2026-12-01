@@ -117,7 +117,9 @@ class EscenarioServiceImpl(EscenarioServiceInterface):
             ]
 
         rutas = resultado.get("rutas_usadas")
-        if isinstance(rutas, dict) and any(isinstance(k, tuple) for k in rutas):
+        # La UI consume siempre una lista. Un diccionario vacío (cuando no se
+        # despachó por ninguna ruta) también debe serializarse como [].
+        if isinstance(rutas, dict):
             serializado["rutas_usadas"] = [
                 {"origen": clave[0], "destino": clave[1], **detalle}
                 for clave, detalle in rutas.items()

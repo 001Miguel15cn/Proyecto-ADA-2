@@ -70,9 +70,13 @@ def cargar_escenario_contenido(nombre_archivo: str, contenido: bytes) -> dict[st
         return importar_csv_texto(texto)
     if extension == ".json":
         try:
-            escenario = json.loads(texto)
+            documento = json.loads(texto)
         except json.JSONDecodeError as exc:
             raise ValueError(f"El JSON no es válido (línea {exc.lineno}, columna {exc.colno}).") from exc
+        # Los archivos de datos pueden ser el objeto de secciones directamente
+        # o un documento de escenario completo como los que guarda la API:
+        # {"id": ..., "nombre": ..., "datos": {...}}.
+        escenario = documento.get("datos") if isinstance(documento, dict) and "datos" in documento else documento
         errores = validar_escenario(escenario)
         if errores:
             raise ValueError("El archivo tiene datos inválidos:\n- " + "\n- ".join(errores))
