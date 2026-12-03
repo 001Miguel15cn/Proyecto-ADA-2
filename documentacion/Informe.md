@@ -25,7 +25,7 @@ La aplicación permite crear y editar escenarios, importarlos desde JSON o CSV, 
 6. La demanda atendida más la no atendida es igual a la demanda registrada.
 7. La cobertura mínima se aplica a cada combinación zona-tipo de ayuda y debe ser factible con las capacidades disponibles. Si no lo es, el solver puede declarar el modelo infactible.
 8. Por defecto, las prioridades afectan el peso de cobertura. La opción `ponderar_por_poblacion` modifica además el peso según la población relativa de la zona.
-9. El costo de transporte es lineal en la cantidad enviada (`costo × unidades`). El código no multiplica el costo por el volumen del artículo.
+9. El costo de transporte es lineal: costo unitario multiplicado por las unidades enviadas. El código no multiplica el costo por el volumen del artículo.
 10. El modelo es estático: no representa periodos, tiempos de viaje, incertidumbre ni cambios de inventario durante la operación.
 
 ## 3. Conjuntos e índices
@@ -114,12 +114,12 @@ La solución está separada en capas:
 
 ```text
 Frontend (HTML, CSS, JavaScript)
-        │ HTTP/JSON
-        ▼
-API FastAPI: controllers → DTO → services → domain
-                                  │             │
-                                  │             └→ repositories → JSON por escenario
-                                  └→ Modelo/optimizador.py → PuLP → CBC
+        | HTTP/JSON
+        v
+API FastAPI: controllers -> DTO -> services -> domain
+                                  |              |
+                                  |              +-> repositories -> JSON por escenario
+                                  +-> Modelo/optimizador.py -> PuLP -> CBC
 ```
 
 - **Frontend:** formularios de escenarios, ayudas, prioridades, centros, zonas y rutas; carga de archivos; validación; visualización de resultados.
@@ -172,7 +172,7 @@ El script `Modelo/pruebas.py` imprime variables, variables enteras, restriccione
 | Grande | 1,856 | 1,160 | 532 | 0.147 | 445.460 | 35.3 | 5,024 |
 | Grande+ | 5,770 | 3,462 | 1,192 | 0.293 | 816.469 | 28.2 | 11,331 |
 
-En el escenario conceptual, el solver reportó estado `Optimal`, 60 variables (44 enteras), 49 restricciones, objetivo 45.1798, tiempo 0.045 s, cobertura global 83.24%, cobertura ponderada 80.22% y costo total 1,561. Las coberturas por zona fueron Z1 94.7%, Z2 86.1%, Z3 85.7%, Z4 100% y Z5 13.3%. Por tipo: Mercado 41.0%, Agua 89.6%, Aseo 100% y Primera infancia 77.6%. La ruta C1→Z3 estaba bloqueada y no aparece en los envíos reportados.
+En el escenario conceptual, el solver reportó estado `Optimal`, 60 variables (44 enteras), 49 restricciones, objetivo 45.1798, tiempo 0.045 s, cobertura global 83.24%, cobertura ponderada 80.22% y costo total 1,561. Las coberturas por zona fueron Z1 94.7%, Z2 86.1%, Z3 85.7%, Z4 100% y Z5 13.3%. Por tipo: Mercado 41.0%, Agua 89.6%, Aseo 100% y Primera infancia 77.6%. La ruta C1 a Z3 estaba bloqueada y no aparece en los envíos reportados.
 
 El aumento del tamaño de las instancias coincide con el aumento de variables y restricciones. En esta corrida, el tiempo reportado creció de 0.018 s para la instancia pequeña a 0.293 s para Grande+, y las cuatro instancias generadas alcanzaron el estado `Optimal` según la salida compartida. La cobertura global baja del 63.1% al 28.2% y la demanda no atendida aumenta porque las instancias grandes acumulan más demanda que recursos disponibles; por tanto, la diferencia de cobertura no demuestra por sí sola una pérdida de calidad del solver. La instancia conceptual muestra que la prioridad no garantiza atender más a cada zona: la distribución también está limitada por inventario, costos, compatibilidades y rutas.
 
@@ -195,18 +195,18 @@ El recorrido completo del programa fue:
 | Nodo | Restricciones de ramificación relevantes | Cota LP | Resultado |
 |---|---|---:|---|
 | P0 | Ninguna | 6.7500 | Fraccionaria: Z1_A = 2.3333; ramifica |
-| Pa | Z1_A ≤ 2 | 6.7222 | Fraccionaria: Z2_A = 0.3333; ramifica |
-| Pb | Z1_A ≥ 3 | 6.2500 | Poda por cota: no supera 6.5000 |
-| Pa.a | Z1_A ≤ 2, Z2_A ≤ 0 | 6.5000 | Solución entera; nuevo incumbente |
-| Pa.b | Z1_A ≤ 2, Z2_A ≥ 1 | 6.6667 | Fraccionaria; ramifica Z1_A |
-| Pa.b.a | Z1_A ≤ 1, Z2_A ≥ 1 | 6.6389 | Fraccionaria; ramifica Z2_A |
-| Pa.b.b | Z1_A = 2, Z2_A ≥ 1 | 6.1667 | Poda por cota |
-| Pa.b.a.a | Z1_A ≤ 1, Z2_A = 1 | 6.4167 | Poda por cota |
-| Pa.b.a.b | Z1_A ≤ 1, Z2_A ≥ 2 | 6.5833 | Fraccionaria; ramifica Z1_A |
-| Pa.b.a.b.a | Z1_A ≤ 0, Z2_A ≥ 2 | 6.5556 | Fraccionaria; ramifica Z2_A |
-| Pa.b.a.b.b | Z1_A = 1, Z2_A ≥ 2 | 6.0833 | Poda por cota |
-| Pa.b.a.b.a.a | Z1_A ≤ 0, Z2_A = 2 | 6.3333 | Poda por cota |
-| Pa.b.a.b.a.b | Z1_A ≤ 0, Z2_A ≥ 3 | 6.0000 | Poda por cota |
+| Pa | Z1_A max. 2 | 6.7222 | Fraccionaria: Z2_A = 0.3333; ramifica |
+| Pb | Z1_A min. 3 | 6.2500 | Poda por cota: no supera 6.5000 |
+| Pa.a | Z1_A max. 2, Z2_A max. 0 | 6.5000 | Solución entera; nuevo incumbente |
+| Pa.b | Z1_A max. 2, Z2_A min. 1 | 6.6667 | Fraccionaria; ramifica Z1_A |
+| Pa.b.a | Z1_A max. 1, Z2_A min. 1 | 6.6389 | Fraccionaria; ramifica Z2_A |
+| Pa.b.b | Z1_A = 2, Z2_A min. 1 | 6.1667 | Poda por cota |
+| Pa.b.a.a | Z1_A max. 1, Z2_A = 1 | 6.4167 | Poda por cota |
+| Pa.b.a.b | Z1_A max. 1, Z2_A min. 2 | 6.5833 | Fraccionaria; ramifica Z1_A |
+| Pa.b.a.b.a | Z1_A max. 0, Z2_A min. 2 | 6.5556 | Fraccionaria; ramifica Z2_A |
+| Pa.b.a.b.b | Z1_A = 1, Z2_A min. 2 | 6.0833 | Poda por cota |
+| Pa.b.a.b.a.a | Z1_A max. 0, Z2_A = 2 | 6.3333 | Poda por cota |
+| Pa.b.a.b.a.b | Z1_A max. 0, Z2_A min. 3 | 6.0000 | Poda por cota |
 
 Los nombres Z1_A y Z2_A representan las variables de envío del centro C1 para la ayuda A a las zonas Z1 y Z2. Las cotas provienen de las relajaciones lineales. En maximización son cotas superiores; por eso se poda un nodo cuando su cota no supera el valor de la mejor solución entera conocida. El programa recorrió los nodos por mejor cota primero, así que el orden de impresión no es un recorrido de profundidad.
 
